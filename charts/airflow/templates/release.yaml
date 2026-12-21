@@ -136,7 +136,7 @@ these above, so anything not exposed as its own value can still be set.
         # Each worker caches @task.virtualenv venvs on its own disk, which keeps them
         # across pod restarts. Turning on persistence makes workers a StatefulSet, and
         # the Airflow chart always adds a "logs" disk to it. Logs are shipped to S3 and
-        # deleted locally, so that disk stays nearly empty.
+        # deleted locally, but their folders stay; the log groomer below removes them.
         # https://airflow.apache.org/docs/helm-chart/stable/parameters-ref.html#workers
         # Disk sizes can't be changed on an existing StatefulSet, see values.yaml
         persistence:
@@ -183,8 +183,17 @@ these above, so anything not exposed as its own value can still be set.
               requests:
                 cpu: 10m
                 memory: 64Mi
+      # delete_local_logs removes each task's log file, but not its dag_id=/run_id=
+      # folders. Every run leaves empty folders behind on the logs disk, and a 1Gi disk
+      # runs out of inodes (65,536) long before it runs out of space. The groomer's
+      # clean-logs script deletes empty folders on each pass.
+      # https://airflow.apache.org/docs/helm-chart/stable/parameters-ref.html#workers
       logGroomerSidecar:
-        enabled: false
+        enabled: true
+        # Each pass walks the whole logs folder, so run it hourly instead of every 15m
+        frequencyMinutes: 60
+        resources:
+          {{- toYaml .Values.airflow.celery.logGroomerSidecar.resources | nindent 10 }}
     scheduler:
       replicas: {{ .Values.airflow.scheduler.replicas }}
       resources:
@@ -351,7 +360,7 @@ these above, so anything not exposed as its own value can still be set.
         remote_logging: true
         remote_base_log_folder: "s3://phl-{{ .Values.innerHelm.releaseName }}-logs-{{ .Values.clusterName }}"
         # Logs are kept in S3, so remove the local copy once uploaded.
-        # Otherwise worker log volumes fill up, since log groomers are disabled.
+        # Only workers keep a logs disk, and their log groomer removes the empty folders left behind.
         delete_local_logs: "True"
       common.io:
         # Sets up S3 object storage xcom backend

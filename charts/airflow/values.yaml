@@ -68,8 +68,19 @@ airflow:
     # When a worker starts, delete cached venvs built more than this many days ago.
     # Airflow never cleans them up itself, and venvs still in use are rebuilt on next run
     venvMaxAgeDays: 30
-    # Logs are shipped to S3 and deleted locally, so this stays nearly empty
+    # Logs are shipped to S3 and deleted locally, and the worker log groomer removes
+    # the empty folders they leave behind, so this stays nearly empty
     logsVolumeSize: 1Gi
+    logGroomerSidecar:
+      resources:
+        limits:
+          # The groomer has used a lot of CPU in bursts. Throttling it only
+          # makes a pass take longer, which is fine
+          cpu: 100m
+          memory: 192Mi
+        requests:
+          cpu: 10m
+          memory: 192Mi
   apiServer:
     replicas: 2
     resources: {}
