@@ -3,6 +3,19 @@ entries:
   airflow:
   - apiVersion: v2
     appVersion: 0.0.1
+    created: "2026-12-23T15:38:32.42469615Z"
+    description: A Helm chart for Kubernetes
+    digest: 6ff7a9a02e1549a83640dd0048ed072d66396bbc04a11939cd44a82714620e60
+    maintainers:
+    - name: Weastie
+      url: https://github.com/Weastie
+    name: airflow
+    type: application
+    urls:
+    - https://github.com/CityOfPhiladelphia/citygeo-custom-helm/releases/download/airflow-7.1.0/airflow-7.1.0.tgz
+    version: 7.1.0
+  - apiVersion: v2
+    appVersion: 0.0.1
     created: "2026-11-05T19:50:56.714230052Z"
     description: A Helm chart for Kubernetes
     digest: 5d345d8327013b80ee2ff207617d8f12493d2db5a566c3d6db0242521fef210e
@@ -1674,4 +1687,4 @@ entries:
     urls:
     - https://github.com/CityOfPhiladelphia/citygeo-custom-helm/releases/download/karpenter-nodepools-0.0.1/karpenter-nodepools-0.0.1.tgz
     version: 0.0.1
-generated: "2026-11-05T19:50:56.714548803Z"
+generated: "2026-12-23T15:38:32.425061975Z"
